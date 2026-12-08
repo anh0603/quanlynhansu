@@ -2,12 +2,12 @@
 
 import axios from 'axios';
 
-const apiEndpoint = 'http://localhost:9002/hr/allowances';
-const apiFetchPosition = 'http://localhost:9002/hr/positions/all';
-const apiAddAllowance = 'http://localhost:9002/hr/allowances/create';
-const apiUpdateAllowance = 'http://localhost:9002/hr/allowances/update';
-const apiDeleteAllowance = 'http://localhost:9002/hr/allowances/delete';
-const apiFilterAllowance = 'http://localhost:9002/hr/allowances/search';
+const apiEndpoint = '/hr/allowances';
+const apiFetchPosition = '/hr/positions/all';
+const apiAddAllowance = '/hr/allowances/create';
+const apiUpdateAllowance = '/hr/allowances/update';
+const apiDeleteAllowance = '/hr/allowances/delete';
+const apiFilterAllowance = '/hr/allowances/search';
 
 export const fetchPosition = async () => {
     try {

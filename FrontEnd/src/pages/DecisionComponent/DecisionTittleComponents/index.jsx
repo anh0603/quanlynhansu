@@ -124,6 +124,7 @@ const DecisionTittleComponents = ({ decisions, onSearch, onAddDecision }) => {
                     "ID",
                     "Mã nhân viên",
                     "Mã quyết định",
+                    "Loại quyết định",
                     "Nội dung",
                     "Mức tiền",
                     "Ngày quyết định",
@@ -135,23 +136,11 @@ const DecisionTittleComponents = ({ decisions, onSearch, onAddDecision }) => {
 
                 ]);
                 decisions.forEach((item) => {
-                    let arr = [];
-                    arr[0] = item.id;
-                    arr[1] = item.employeeCode;
-                    arr[2] = item.rdCode;
-                    arr[3] = item.content;
-                    arr[4] = item.money;
-                    arr[5] = formatDate(item.rdDate); // Format rdDate
-                    arr[6] = item.status ? "Active" : "Inactive";
-
-                    arr[7] = formatDate(item.created_at); // Format created_at
-                    arr[8] = formatDate(item.updated_at); // Format updated_at
-
-
-                    arr[9] = item.files
-                        ? item.files.map((file) => file.name).join("; ")
-                        : "";
-                    result.push(arr);
+                    result.push([
+                        item.id, item.employeeCode, item.rdCode, item.category, item.content,
+                        item.money, item.decisionDate, item.status ? "Active" : "Inactive",
+                        formatDate(item.createAt), formatDate(item.updateAt), item.rdImages || "",
+                    ]);
                 });
                 setDataExport(result);
             }
@@ -161,34 +150,34 @@ const DecisionTittleComponents = ({ decisions, onSearch, onAddDecision }) => {
 
     // Hàm chuyển đổi dữ liệu từ file CSV thành định dạng hợp lệ
     const addDecisionFromFile = async (data, handleAddDecision) => {
-        const now = new Date();
+        let imported = 0;
 
         // Chuyển đổi từng bản ghi trong dữ liệu CSV
         for (const item of data) {
             const decision = {
                 employeeCode: item["Mã nhân viên"] || "",
                 rdCode: item["Mã quyết định"] || "",
-                money: item["Mức tiền"] || "",
-                decisionDate: format(new Date(item["Ngày quyết định"]), "yyyy-MM-dd") || "",
+                money: Number(item["Mức tiền"].replace(/[.,]/g, "")),
+                category: item["Loại quyết định"].trim(),
+                decisionDate: item["Ngày quyết định"].trim(),
                 content: item["Nội dung"] || "",
-                status: item["Trạng thái"] === "Active", // Chuyển trạng thái từ "Active" hoặc "Inactive" sang boolean
-                files: [], // Giả sử không có tệp đính kèm từ file CSV
-                created_at: now.toISOString(),
-                updated_at: now.toISOString(),
+                status: item["Trạng thái"].trim().toLowerCase() === "active", // Chuyển trạng thái từ "Active" hoặc "Inactive" sang boolean
+
             };
 
             try {
-                await handleAddDecision(decision);
+                if (await handleAddDecision(decision)) imported++;
             } catch (error) {
                 console.error("Có lỗi xảy ra khi thêm hợp đồng:", error);
             }
         }
+      return imported;
     };
 
     const validateData = (data) => {
         // console.log(data);
         const newErrors = [];
-        const employeeCodes = decisions.map((desicion) => desicion.employeeCode);
+        const decisionCodes = new Set(decisions.map((decision) => decision.rdCode));
 
         data.forEach((item, index) => {
             const rowIndex = index + 1; // Số hàng trong dữ liệu nhập
@@ -199,34 +188,37 @@ const DecisionTittleComponents = ({ decisions, onSearch, onAddDecision }) => {
                 newErrors.push(`Hàng ${rowIndex}: Mã nhân viên không được để trống.`);
             } else if (employeeCode.length !== 10) {
                 newErrors.push(`Hàng ${rowIndex}: Mã nhân viên phải là 10 ký tự.`);
-            } else if (employeeCodes.includes(employeeCode)) {
-                newErrors.push(`Hàng ${rowIndex}: Mã nhân viên đã tồn tại.`);
             }
+            const code = item["Mã quyết định"]?.trim();
+            if (!code || decisionCodes.has(code)) {
+                newErrors.push(`Hàng ${rowIndex}: Mã quyết định bị thiếu hoặc trùng.`);
+            }
+            decisionCodes.add(code);
 
             // Kiểm tra loại hợp đồng
-            const category = item["Loại hợp đồng"]?.trim();
+            const category = item["Loại quyết định"]?.trim();
             if (!category) {
-                newErrors.push(`Hàng ${rowIndex}: Loại hợp đồng không được để trống.`);
+                newErrors.push(`Hàng ${rowIndex}: Loại quyết định không được để trống.`);
             }
 
             // Kiểm tra mức tiền
             const money = Number(
-                item["Mức lương"]?.replace(/\./g, "").replace(/,/g, ""),
+                item["Mức tiền"]?.replace(/\./g, "").replace(/,/g, ""),
             );
             if (isNaN(money) || money <= 0) {
-                newErrors.push(`Hàng ${rowIndex}: Mức lương phải là số dương.`);
+                newErrors.push(`Hàng ${rowIndex}: Mức tiền phải là số dương.`);
             }
 
             // Kiểm tra trạng thái
             const status = item["Trạng thái"]?.trim();
-            if (!status || status.toLowerCase() !== "active") {
-                newErrors.push(`Hàng ${rowIndex}: Trạng thái phải là 'Active'`);
+            if (!["active", "inactive"].includes(status?.toLowerCase())) {
+                newErrors.push(`Hàng ${rowIndex}: Trạng thái phải là Active hoặc Inactive`);
             }
 
             // Kiểm tra ngày quyết định
-            const decisionDate = item["Ngày bắt đầu"]?.trim();
-            if (!decisionDate) {
-                newErrors.push(`Hàng ${rowIndex}: Ngày bắt đầu không được để trống.`);
+            const decisionDate = item["Ngày quyết định"]?.trim();
+            if (!decisionDate || !Number.isFinite(Date.parse(decisionDate))) {
+                newErrors.push(`Hàng ${rowIndex}: Ngày quyết định không hợp lệ.`);
             }
 
         });
@@ -247,8 +239,9 @@ const DecisionTittleComponents = ({ decisions, onSearch, onAddDecision }) => {
                     if (validationErrors.length > 0) {
                         validationErrors.forEach((error) => toast.error(error));
                     } else {
-                        await addDecisionFromFile(data, onAddDecision);
-                        toast.success("Dữ liệu nhập thành công.");
+                        const imported = await addDecisionFromFile(data, onAddDecision);
+                        if (imported === data.length) toast.success("Dữ liệu nhập thành công.");
+            else toast.error(`Đã nhập ${imported}/${data.length} dòng.`);
                     }
                 },
                 error: (error) => {

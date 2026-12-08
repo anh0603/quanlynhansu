@@ -153,7 +153,7 @@ export default function DepartmentComponent() {
         if (confirmDelete) {
             try {
                 await deleteDepartment(departmentId);
-                setDepartments(departments.filter(department => department.id !== departmentId));
+                setDepartments(items => items.filter(department => String(department.departmentId) !== String(departmentId)));
                 toast.success("Xóa phòng ban thành công");
                 const updatedDepartments = await fetchDepartments();
                 setDepartments(updatedDepartments);

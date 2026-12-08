@@ -1,4 +1,5 @@
 import React, {useState} from 'react';
+import {useSearchParams} from 'react-router-dom';
 import './Personnel.scss';
 import TableComponents from "../../components/TableComponents";
 import TableBodyComponents from "../../components/TableBodyComponents";
@@ -21,12 +22,21 @@ const PersonnelComponents = () => {
     const [selectedPersonnel, setSelectedPersonnel] = useState(null);
     const [currentPage, setCurrentPage] = useState(1);
     const [totalPage, setTotalPage] = useState(1);
-    const [showAddForm, setShowAddForm] = useState(false);
+    const [searchParams, setSearchParams] = useSearchParams();
+    const showAddForm = searchParams.get('new') === '1';
+    const initialStatus = searchParams.get('status') || '';
+    const setShowAddForm = (show) => {
+        const params = new URLSearchParams(searchParams);
+        if (show) params.set('new', '1');
+        else params.delete('new');
+        setSearchParams(params);
+    };
 
-    const headerPersonnel = ['ID', 'Mã nhân viên', 'Họ tên', 'Chức vụ', 'Email', 'Trạng thái', 'Action'];
+    const headerPersonnel = ['ID', 'Mã nhân viên', 'Họ tên', 'Chức vụ', 'Email', 'Trạng thái', 'Thao tác'];
 
     const handleSearch = (filtered) => {
         if(filtered.data) {
+            setPersonnels(filtered.data);
             setFilteredPersonnels(filtered.data);
             setTotalPage(filtered.totalPages);
             setCurrentPage(filtered.currentPage);
@@ -66,9 +76,8 @@ const PersonnelComponents = () => {
 
     const handleDelete = async (personnelId) => {
         try {
-            const personnelToUpdate = personnels.find(personnel => personnel.id === personnelId);
-            if (personnelToUpdate) {
-                const deletedPersonnel = await deletePersonnel(personnelId, personnelToUpdate);
+            if (personnelId) {
+                const deletedPersonnel = await deletePersonnel(personnelId);
                 const updatedPersonnels = personnels.map(personnel =>
                   personnel.id === personnelId ? deletedPersonnel : personnel
                 ).sort((a, b) => b.status - a.status);
@@ -110,22 +119,27 @@ const PersonnelComponents = () => {
             personnel.employeeName,
             personnel.positionName,
             personnel.email,
-            personnel.status ? 'Active' : 'Inactive',
+            <span className={`overview-status ${personnel.status ? 'overview-status--active' : ''}`}>
+                {personnel.status ? 'Đang hoạt động' : 'Ngừng hoạt động'}
+            </span>,
         ],
         actions: [
             {
                 className: 'btn-info ',
                 icon: 'fa fa-eye',
+                label: 'Xem hồ sơ',
                 onClick: () => handleView(personnel)
             },
             {
                 className: 'btn-warning',
                 icon: 'fa fa-pen',
+                label: 'Chỉnh sửa nhân viên',
                 onClick: () => handleEdit(personnel)
             },
             ...(personnel.status ? [{
                 className: 'btn-danger',
                 icon: 'fa fa-trash',
+                label: 'Ngừng hoạt động',
                 onClick: () => {
                     setSelectedPersonnel(personnel);
                     setDeleteModalShow(true);
@@ -135,27 +149,30 @@ const PersonnelComponents = () => {
     }));
 
     return (
-      <Container fluid className="personnel-list">
+      <Container fluid className="personnel-list px-0">
           {!showAddForm ? (
             <>
-                <PersonnelTitleComponent onSearch={handleSearch} personnels={personnels} currentPage={currentPage} onAddNewClick={() => setShowAddForm(true)} />
-                <Row className="personnel-content">
-                    <Col xs={12} md={12}>
-                        <TableComponents headers={headerPersonnel}>
-                            <TableBodyComponents rows={rows} />
-                        </TableComponents>
-                        <PagingComponent
+                <PersonnelTitleComponent key={initialStatus} initialStatus={initialStatus}
+                    onSearch={handleSearch} personnels={personnels} currentPage={currentPage} onAddNewClick={() => setShowAddForm(true)} />
+                <Row className="personnel-content g-0">
+                    <Col xs={12}>
+                        <div className="table-responsive">
+                            <TableComponents headers={headerPersonnel}>
+                                <TableBodyComponents rows={rows} />
+                            </TableComponents>
+                        </div>
+                        {totalPage > 1 && <PagingComponent
                           totalPage={totalPage}
                           currentPage={currentPage}
                           onPageChange={handlePageChange}
-                        />
+                        />}
                     </Col>
                 </Row>
             </>
           ) : (
             <div>
-                <div className="border border-dark rounded-5 mt-3 mb-3 p-5">
-                    <h3>Thêm nhân viên mới</h3>
+                <div className="personnel-add-panel">
+                    <h1>Thêm nhân viên mới</h1>
                     <PersonnelFormComponents onSubmit={handleAddPersonnel} personnels={personnels} />
                     <button className="btn btn-secondary mt-3" onClick={() => setShowAddForm(false)}>
                         Quay lại
@@ -173,6 +190,7 @@ const PersonnelComponents = () => {
             handleClose={() => setEditModalShow(false)}
             personnel={selectedPersonnel}
             onSave={handleSaveEdit}
+            personnels={personnels}
           />
           <ConfirmationComponent
             show={deleteModalShow}

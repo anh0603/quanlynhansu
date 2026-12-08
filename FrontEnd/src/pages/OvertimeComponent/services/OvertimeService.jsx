@@ -1,6 +1,6 @@
     import axios from "axios";
 
-const API = "http://localhost:9002/hr/overtime";
+const API = "/hr/overtime";
 
 export const fetchOvertimes = async () => {
     try {

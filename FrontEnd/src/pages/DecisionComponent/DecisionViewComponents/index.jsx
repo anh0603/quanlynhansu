@@ -10,13 +10,13 @@ const decisionsTypeMap = {
     discipline: "Kỷ luật",
 };
 
-const DecisionViewComponents = ({ show, handleClose, decision, baseUrl }) => {
+const DecisionViewComponents = ({ show, handleClose, decision }) => {
     const decisionList = useMemo(() => {
         return decision && decision.rdImages ? decision.rdImages.split(',') : [];
     }, [decision]);
 
     const handleOpenFile = (filePath) => {
-        window.open(`${baseUrl}${filePath}`, '_blank');
+        window.open(filePath, '_blank', 'noopener');
     };
 
     if (!decision) return null;
@@ -140,7 +140,7 @@ const DecisionViewComponents = ({ show, handleClose, decision, baseUrl }) => {
                                     {decisionList.map((desc, index) => (
                                         <li key={index} className="list-group-item">
                                             <a
-                                                href={`${baseUrl}${desc}`}
+                                                href={desc}
                                                 download={desc}
                                             >
                                                 {desc}

@@ -33,6 +33,7 @@ const QualificationComponents = () => {
 
   const handleSearch = (filtered) => {
     if (filtered.data) {
+      setQualification(filtered.data);
       setFilteredQualification(filtered.data);
       setTotalPage(filtered.totalPages);
       setCurrentPage(filtered.currentPage);

@@ -2,12 +2,12 @@
 
 import axios from 'axios';
 
-const apiEndpoint = 'http://localhost:9002/hr/qualifications';
-const apiEmployee = 'http://localhost:9002/hr/employees/all';
-const apiAddQualification = 'http://localhost:9002/hr/qualifications/create';
-const apiUpdateQualification = 'http://localhost:9002/hr/qualifications/update';
-const apiDeleteQualification = 'http://localhost:9002/hr/qualifications/delete';
-const apiFilterQualification = 'http://localhost:9002/hr/qualifications/search';
+const apiEndpoint = '/hr/qualifications';
+const apiEmployee = '/hr/employees/all';
+const apiAddQualification = '/hr/qualifications/create';
+const apiUpdateQualification = '/hr/qualifications/update';
+const apiDeleteQualification = '/hr/qualifications/delete';
+const apiFilterQualification = '/hr/qualifications/search';
 
 export const fetchEmployees = async () => {
     try {

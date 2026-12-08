@@ -27,6 +27,8 @@ const TableBodyComponents = ({ rows }) => {
                                     <button
                                         type="button"
                                         className={`btn ${action.className}`}
+                                        aria-label={action.label}
+                                        title={action.label}
                                         key={actionIndex}
                                         onClick={() => handleActionClick(action, row)}
                                     >
@@ -41,7 +43,7 @@ const TableBodyComponents = ({ rows }) => {
                 ))
             ) : (
                 <tr>
-                    <td colSpan="100%">No rows available</td>
+                    <td colSpan="100">Không có dữ liệu để hiển thị.</td>
                 </tr>
             )}
 

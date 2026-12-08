@@ -23,7 +23,7 @@ const PositionEditComponents = ({ show, handleClose, position, onSave }) => {
         if (position) {
             setFormData({
                 positionName: position.positionName || '',
-                departmentName: position.departmentName || '',
+                departmentId: position.departmentId || '',
                 status: position.status || 0,
                 id: position.id || '',
             });
@@ -78,14 +78,15 @@ const PositionEditComponents = ({ show, handleClose, position, onSave }) => {
                 <div className="form-group">
                     <label>Phòng Ban</label>
                     <select
-                        name="departmentName"
+                        name="departmentId"
+                        value={formData.departmentId || ''}
                         onChange={handleChange}
                         className="form-control"
                     >
                         <option key="default" value="">---Chọn Phòng Ban---</option>
                         {
-                            departments.map((item, index) => {
-                                return <option key={item.id || index} value={item.departmentName} selected={item.departmentName === formData.departmentName}>{item.departmentName}</option>;
+                            departments.map((item) => {
+                                return <option key={item.departmentId} value={item.departmentId}>{item.departmentName}</option>;
                             })
                         }
                     </select>

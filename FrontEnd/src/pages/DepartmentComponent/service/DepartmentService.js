@@ -1,6 +1,6 @@
 import axios from 'axios';
 
-const API = "http://localhost:9002/hr/department";
+const API = "/hr/department";
 
 
 // Lấy danh sách phòng ban

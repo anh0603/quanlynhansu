@@ -7,7 +7,7 @@ import CheckinButton from './CheckinButtonComponent/index.jsx';
 import EditModal from './EditModalComponent/index.jsx';
 import axios from 'axios';
 
-const TimesheetTable = ({ timesheets = [], setTimesheets, onRowClick }) => {
+const TimesheetTable = ({ timesheets = [], setTimesheets, onCheckin, onRowClick }) => {
     const headers = ['ID', 'Tên nhân viên', 'Trạng thái', 'Actions'];
 
     const [showModal, setShowModal] = useState(false);
@@ -20,7 +20,7 @@ const TimesheetTable = ({ timesheets = [], setTimesheets, onRowClick }) => {
 
     const handleDelete = (id) => {
         if (window.confirm('Bạn có chắc chắn muốn xóa bản ghi này?')) {
-            axios.delete(`https://66b19f8e1ca8ad33d4f4971e.mockapi.io/api/v1/timesheets/${id}`)
+            axios.delete(`/api/timesheets/${id}`)
                 .then(response => {
                     // Remove the deleted timesheet from the list
                     setTimesheets(prevTimesheets => prevTimesheets.filter(timesheet => timesheet.id !== id));
@@ -33,12 +33,12 @@ const TimesheetTable = ({ timesheets = [], setTimesheets, onRowClick }) => {
     };
 
     const handleSave = (updatedTimesheet) => {
-        axios.put(`https://66b19f8e1ca8ad33d4f4971e.mockapi.io/api/v1/timesheets/${updatedTimesheet.id}`, updatedTimesheet)
+        axios.put(`/api/timesheets/${updatedTimesheet.id}`, updatedTimesheet)
             .then(response => {
                 // Update the timesheet list with the updated timesheet
                 setTimesheets(prevTimesheets =>
                     prevTimesheets.map(timesheet =>
-                        timesheet.id === updatedTimesheet.id ? updatedTimesheet : timesheet
+                        timesheet.id === updatedTimesheet.id ? response.data : timesheet
                     )
                 );
                 console.log('Update successful:', response.data);
@@ -55,7 +55,7 @@ const TimesheetTable = ({ timesheets = [], setTimesheets, onRowClick }) => {
                     <tr key={entry.id}>
                         <td>{String(entry.id)}</td>
                         <td>{entry.employee_id}</td>
-                        <td>{entry.employee_name}</td>
+                        <td><button className="btn btn-link p-0" onClick={() => onRowClick(entry)}>{entry.employee_name}</button></td>
                         <td>{entry.status}</td>
                         <td>
                             <ButtonComponents className="btn btn-info btn-sm mr-2" onClick={() => handleEdit(entry)}>
@@ -64,7 +64,7 @@ const TimesheetTable = ({ timesheets = [], setTimesheets, onRowClick }) => {
                             <button className="btn btn-danger btn-sm mr-2" onClick={() => handleDelete(entry.id)}>
                                 <i className="bi bi-trash"></i>
                             </button>
-                            <CheckinButton />
+                            <CheckinButton timesheets={entry.employee_name} onCheckin={onCheckin} />
                         </td>
                     </tr>
                 ))}

@@ -91,8 +91,10 @@ const DecisionComponent = () => {
             await loadDecision(currentPage);
             setEditModalShow(false);
             toast.success("Thêm quyết định thành công!");
+            return true;
         } catch (error) {
             toast.error("Có lỗi xảy ra khi thêm quyết định!");
+            return false;
         } finally {
             setIsLoading(false);
         }

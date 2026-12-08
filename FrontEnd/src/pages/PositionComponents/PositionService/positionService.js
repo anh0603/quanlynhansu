@@ -2,13 +2,13 @@
 
 import axios from 'axios';
 
-const coreApi = 'http://localhost:9002/hr/positions';
-const apiFetchDepartment = 'http://localhost:9002/hr/department/getAllDepartment';
-const apiFetchPosition = 'http://localhost:9002/hr/positions/search';
-const apiUpdatePosition = 'http://localhost:9002/hr/positions/update';
-const apiAddPosition = 'http://localhost:9002/hr/positions/create';
-const apiDeletePosition = 'http://localhost:9002/hr/positions/delete';
-const apiFetchAllPosition = 'http://localhost:9002/hr/positions/all';
+const coreApi = '/hr/positions';
+const apiFetchDepartment = '/hr/department/getAllDepartment';
+const apiFetchPosition = '/hr/positions/search';
+const apiUpdatePosition = '/hr/positions/update';
+const apiAddPosition = '/hr/positions/create';
+const apiDeletePosition = '/hr/positions/delete';
+const apiFetchAllPosition = '/hr/positions/all';
 
 export const fetchDepartment = async () => {
     try {

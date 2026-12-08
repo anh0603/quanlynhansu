@@ -139,7 +139,7 @@ const ContractViewComponents = ({ show, handleClose, contract }) => {
                     <div className="mt-2">
                       <button
                           className="btn btn-primary mr-2"
-                          onClick={() => window.open(`http://localhost:9002${contentList[0]}`, '_blank')}>
+                          onClick={() => window.open(`${contentList[0]}`, '_blank')}>
                         Xem chi tiết
                       </button>
                     </div>
@@ -148,7 +148,7 @@ const ContractViewComponents = ({ show, handleClose, contract }) => {
                       {contentList.map((desc, index) => (
                           <li key={index} className="list-group-item">
                             <a
-                                href={`http://localhost:9002${desc}`}
+                                href={`${desc}`}
                                 download={desc}
                             >
                               {desc}

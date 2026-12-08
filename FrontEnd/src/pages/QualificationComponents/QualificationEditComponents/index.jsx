@@ -15,7 +15,7 @@ const QualificationEditComponents = ({show, handleClose, qualification, onSave})
 
     const [formData, setFormData] = useState({
         qualificationName: '',
-        employeeName: '',
+        employeeId: '',
         image: '',
         status: 1,
         expiryDate: '',
@@ -28,7 +28,7 @@ const QualificationEditComponents = ({show, handleClose, qualification, onSave})
             const formattedExpiryDate = qualification.expiryDate ? new Date(qualification.expiryDate).toISOString().split('T')[0] : '';
             setFormData({
                 qualificationName: qualification.qualificationName || '',
-                employeeName: qualification.employeeName || '',
+                employeeId: qualification.employeeId || '',
                 image: qualification.image || '',
                 status: qualification.status || 0,
                 expiryDate: formattedExpiryDate || '',
@@ -94,14 +94,15 @@ const QualificationEditComponents = ({show, handleClose, qualification, onSave})
                 <div className="form-group">
                     <label>Tên Nhân Viên</label>
                     <select
-                        name="employeeName"
+                        name="employeeId"
+                        value={formData.employeeId}
                         onChange={handleChange}
                         className="form-control"
                     >
                         <option value="">-- Chọn nhân viên --</option>
                         {
                             employees.map((employee) => (
-                                <option key={employee.id} value={employee.employeeName} selected={formData.employeeName === employee.employeeName}>
+                                <option key={employee.id} value={employee.id}>
                                     {employee.employeeName}
                                 </option>
                             ))
@@ -144,7 +145,7 @@ const QualificationEditComponents = ({show, handleClose, qualification, onSave})
                             />
                             <div className="mt-2">
                                 <img
-                                    src={`http://localhost:9002${formData.image}`}
+                                    src={`${formData.image}`}
                                     alt="Ảnh bằng cấp"
                                     className="img-thumbnail mb-2"
                                     style={{width: '100px', height: '100px'}}

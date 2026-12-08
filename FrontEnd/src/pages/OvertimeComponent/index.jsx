@@ -102,7 +102,7 @@ export default function OvertimeComponent() {
     const handleModalInfo = async (item) => {
         const overtimeId = item.data[0];
         const OvertimeResponse = await fetchOvertimeById(overtimeId);
-        const overtimes = OvertimeResponse[0];
+        const overtimes = OvertimeResponse?.[0];
         if (overtimes) {
             setModalContent({
                 title: 'Thông tin chi tiết làm thêm giờ', content: (<div>
@@ -149,7 +149,7 @@ export default function OvertimeComponent() {
     const handleUpdateOvertimes = async (item) => {
         const overtimeId = item.data[0];
         const overtimeResponse = await fetchOvertimeById(overtimeId);
-        const overtime = overtimeResponse[0];
+        const overtime = overtimeResponse?.[0];
         if (overtime) {
             setFormValue({
                 employeeId: overtime.employeeId,
@@ -172,7 +172,7 @@ export default function OvertimeComponent() {
         if (confirmDelete) {
             try {
                 await deleteOvertime(overtimeId);
-                setOvertimes(overtimes.filter(overtimes => overtimes.id !== overtimeId));
+                setOvertimes(overtimes.filter((item) => String(item.overTimeId) !== String(overtimeId)));
                 toast.success("Xóa phòng ban thành công");
                 const updateOvertimes = await fetchOvertimes();
                 setOvertimes(updateOvertimes);

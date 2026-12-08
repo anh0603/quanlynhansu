@@ -1,15 +1,15 @@
 import axios from "axios";
 
-const apiContract = "http://localhost:9002/hr/contracts";
-const apiEmployees = "http://localhost:9002/hr/employees";
-const apiContractCreated = "http://localhost:9002/hr/contracts/create";
+const apiContract = "/hr/contracts";
+const apiEmployees = "/hr/employees";
+const apiContractCreated = "/hr/contracts/create";
 
 // Lấy danh sách hợp đồng
-export const fetchContracts = async (pageNo, pageSize) => {
+export const fetchContracts = async (pageNo = 1, pageSize) => {
   try {
     const response = await axios.get(apiContract, {
       params: {
-        page: pageNo,
+        page: pageNo - 1,
         size: pageSize
       }
     });

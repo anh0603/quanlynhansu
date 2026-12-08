@@ -122,7 +122,7 @@ const CourseComponent = () => {
     
     // Hàm xử lý xác nhận xóa
     const confirmDelete = (item) => {
-        setDeleteItemId(item.ma_khoa_hoc);
+        setDeleteItemId(item.id);
         setShowConfirmModal(true);
     };
 
@@ -244,14 +244,14 @@ const CourseComponent = () => {
                                         getData={fetchData}
                                         actionView={(khoa_hoc) => {
                                             setInitialIdCurrent(
-                                                khoa_hoc.ma_khoa_hoc
+                                                khoa_hoc.id
                                             );
                                             setActionModal("VIEW");
                                             setDataForm(khoa_hoc);
                                         }}
                                         actionEdit={(khoa_hoc) => {
                                             setInitialIdCurrent(
-                                                khoa_hoc.ma_khoa_hoc
+                                                khoa_hoc.id
                                             );
                                             setActionModal("EDIT");
                                             setDataForm(khoa_hoc);

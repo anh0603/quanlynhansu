@@ -19,12 +19,15 @@ function App() {
                         }
 
                         return item.child.map((subItem, subIndex) => {
-                            const ChildComponent = subItem.component;
+                                const ChildComponent = subItem.component;
+                                const element = ChildComponent
+                                    ? <ChildComponent />
+                                    : <p className="p-3">Chức năng này chưa có trong dự án.</p>;
                             return (
                                 <Route
                                     key={`${index}-${subIndex}`}
                                     path={subItem.to}
-                                    element={<ChildComponent/>}
+                                    element={element}
                                 />
                             );
                         });

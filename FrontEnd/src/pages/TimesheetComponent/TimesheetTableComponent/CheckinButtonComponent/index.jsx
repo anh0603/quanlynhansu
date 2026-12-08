@@ -3,7 +3,7 @@ import { Modal, Button, Form, Row, Col } from 'react-bootstrap';
 import ButtonComponents from "../../../../components/ButtonComponents/index.jsx";
 import axios from 'axios';
 
-const CheckinButton = ({ timesheets }) => {
+const CheckinButton = ({ timesheets, onCheckin }) => {
     const [showModal, setShowModal] = useState(false);
     const [formData, setFormData] = useState({
         employee_name: timesheets,
@@ -55,7 +55,7 @@ const CheckinButton = ({ timesheets }) => {
         try {
             // Send the formData to the backend API
             const response = await axios.post(
-                `https://66b19f8e1ca8ad33d4f4971e.mockapi.io/api/v1/timesheets`,
+                `/api/timesheets`,
                 {
                     ...formData,
                     worked_hours: workedHours.toFixed(2)
@@ -63,6 +63,7 @@ const CheckinButton = ({ timesheets }) => {
             );
 
             if (response.status === 201) {
+                onCheckin(response.data);
                 // Data successfully posted
                 console.log('Form data submitted successfully:', response.data);
                 handleClose(); // Close the modal after successful submission

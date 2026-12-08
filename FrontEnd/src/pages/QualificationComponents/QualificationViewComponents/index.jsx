@@ -53,7 +53,7 @@ const QualificationViewComponents = ({show, handleClose, qualification}) => {
                     {qualification.image ? (
                         <div className="mt-2">
                             <img
-                                src={`http://localhost:9002${qualification.image}`}
+                                src={`${qualification.image}`}
                                 alt="Ảnh bằng cấp"
                                 className="img-thumbnail mb-2"
                                 style={{width: '100px', height: '100px'}}

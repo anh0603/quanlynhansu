@@ -9,7 +9,7 @@ import "./StudentComponent.scss";
 import { toast, ToastContainer } from "react-toastify";
 import * as Yup from "yup";
 
-const MOCKAPI_URL = "https://66b437f79f9169621ea21d35.mockapi.io/students";
+const MOCKAPI_URL = "/api/students";
 
 const INITIAL_STATE = {
     dataTable: [],
@@ -91,14 +91,13 @@ const StudentComponent = () => {
     const fetchData = useCallback(
         async (search = "", page = 1) => {
             try {
-                console.log("kfgnfgdkjnngffjndg");
-                const { data } = await axios.get(`${api}?search=${search}&page=${page}&limit=5`);
+                const { data } = await axios.get(api, { params: { search, page, limit: 5 } });
                 setState((prevState) => ({
                     ...prevState,
-                    dataTable: data,
+                    dataTable: data.content,
                 }));
-                // setCurrentPage(data.page);
-                // setTotalPages(data.totalPages);
+                setCurrentPage(data.page);
+                setTotalPages(data.totalPages);
             } catch (error) {
                 console.error("Error fetching data:", error);
                 toast.error("Failed to fetch data.");

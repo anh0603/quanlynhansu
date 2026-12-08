@@ -128,6 +128,7 @@ const ContractTitleComponents = ({ contracts, onSearch, onAddContract }) => {
       if (contracts && contracts.length > 0) {
         result.push([
           "ID",
+          "Mã hợp đồng",
           "Mã nhân viên",
           "Loại hợp đồng",
           "Mức lương",
@@ -139,20 +140,11 @@ const ContractTitleComponents = ({ contracts, onSearch, onAddContract }) => {
           "Ảnh",
         ]);
         contracts.forEach((item) => {
-          let arr = [];
-          arr[0] = item.id;
-          arr[1] = item.employeeId;
-          arr[2] = item.contractType;
-          arr[3] = item.salary;
-          arr[4] = item.startDate;
-          arr[5] = item.endDate;
-          arr[6] = item.status ? "Active" : "Inactive";
-          arr[7] = formatDate(item.created_at); // Format created_at
-          arr[8] = formatDate(item.updated_at); // Format updated_at
-          arr[9] = item.files
-            ? item.files.map((file) => file.name).join("; ")
-            : "";
-          result.push(arr);
+          result.push([
+            item.id, item.contractCode, item.employeeCode, item.contractCategory,
+            item.salary, item.dateStart, item.dateEnd, item.status ? "Active" : "Inactive",
+            formatDate(item.createAt), formatDate(item.updateAt), item.contentContract || "",
+          ]);
         });
         setDataExport(result);
       }
@@ -162,33 +154,34 @@ const ContractTitleComponents = ({ contracts, onSearch, onAddContract }) => {
 
   // Hàm chuyển đổi dữ liệu từ file CSV thành định dạng hợp lệ
   const addContractFromFile = async (data, handleAddContract) => {
-    const now = new Date();
+    let imported = 0;
 
     // Chuyển đổi từng bản ghi trong dữ liệu CSV
     for (const item of data) {
       const contract = {
-        employeeId: item["Mã nhân viên"] || "",
-        contractType: item["Loại hợp đồng"] || "",
-        salary: item["Mức lương"] || "",
-        startDate: format(new Date(item["Ngày bắt đầu"]), "yyyy-MM-dd") || "",
-        endDate: format(new Date(item["Ngày kết thúc"]), "yyyy-MM-dd") || "",
-        files: [], // Giả sử không có tệp đính kèm từ file CSV
-        created_at: now.toISOString(),
-        updated_at: now.toISOString(),
+        employeeCode: item["Mã nhân viên"].trim(),
+        contractCode: item["Mã hợp đồng"].trim(),
+        contractCategory: item["Loại hợp đồng"].trim(),
+        salary: Number(item["Mức lương"].replace(/[.,]/g, "")),
+        dateStart: item["Ngày bắt đầu"].trim(),
+        dateEnd: item["Ngày kết thúc"].trim(),
+        status: item["Trạng thái"].trim().toLowerCase() === "active",
+
       };
 
       try {
-        await handleAddContract(contract);
+        if (await handleAddContract(contract)) imported++;
       } catch (error) {
         console.error("Có lỗi xảy ra khi thêm hợp đồng:", error);
       }
     }
+    return imported;
   };
 
   const validateData = (data) => {
     // console.log(data);
     const newErrors = [];
-    const employeeIds = contracts.map((contract) => contract.employeeId);
+    const contractCodes = new Set(contracts.map((contract) => contract.contractCode));
 
     data.forEach((item, index) => {
       const rowIndex = index + 1; // Số hàng trong dữ liệu nhập
@@ -199,9 +192,12 @@ const ContractTitleComponents = ({ contracts, onSearch, onAddContract }) => {
         newErrors.push(`Hàng ${rowIndex}: Mã nhân viên không được để trống.`);
       } else if (employeeId.length !== 10) {
         newErrors.push(`Hàng ${rowIndex}: Mã nhân viên phải là 10 ký tự.`);
-      } else if (employeeIds.includes(employeeId)) {
-        newErrors.push(`Hàng ${rowIndex}: Mã nhân viên đã tồn tại.`);
       }
+      const contractCode = item["Mã hợp đồng"]?.trim();
+      if (!contractCode || contractCodes.has(contractCode)) {
+        newErrors.push(`Hàng ${rowIndex}: Mã hợp đồng bị thiếu hoặc trùng.`);
+      }
+      contractCodes.add(contractCode);
 
       // Kiểm tra loại hợp đồng
       const contractType = item["Loại hợp đồng"]?.trim();
@@ -218,19 +214,19 @@ const ContractTitleComponents = ({ contracts, onSearch, onAddContract }) => {
       }
       // Kiểm tra trạng thái
       const status = item["Trạng thái"]?.trim();
-      if (!status || status.toLowerCase() !== "active") {
-        newErrors.push(`Hàng ${rowIndex}: Trạng thái phải là 'Active'`);
+      if (!["active", "inactive"].includes(status?.toLowerCase())) {
+        newErrors.push(`Hàng ${rowIndex}: Trạng thái phải là Active hoặc Inactive`);
       }
 
       // Kiểm tra ngày bắt đầu
       const startDate = item["Ngày bắt đầu"]?.trim();
-      if (!startDate) {
+      if (!startDate || !Number.isFinite(Date.parse(startDate))) {
         newErrors.push(`Hàng ${rowIndex}: Ngày bắt đầu không được để trống.`);
       }
 
       // Kiểm tra ngày kết thúc
       const endDate = item["Ngày kết thúc"]?.trim();
-      if (!endDate) {
+      if (!endDate || !Number.isFinite(Date.parse(endDate))) {
         newErrors.push(`Hàng ${rowIndex}: Ngày kết thúc không được để trống.`);
       } else if (new Date(startDate) > new Date(endDate)) {
         newErrors.push(
@@ -255,8 +251,9 @@ const ContractTitleComponents = ({ contracts, onSearch, onAddContract }) => {
           if (validationErrors.length > 0) {
             validationErrors.forEach((error) => toast.error(error));
           } else {
-            await addContractFromFile(data, onAddContract);
-            toast.success("Dữ liệu nhập thành công.");
+            const imported = await addContractFromFile(data, onAddContract);
+            if (imported === data.length) toast.success("Dữ liệu nhập thành công.");
+            else toast.error(`Đã nhập ${imported}/${data.length} dòng.`);
           }
         },
         error: (error) => {

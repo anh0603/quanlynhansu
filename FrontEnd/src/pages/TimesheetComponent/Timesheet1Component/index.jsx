@@ -2,6 +2,7 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import axios from 'axios';
 import 'bootstrap/dist/css/bootstrap.min.css';
 import React, { useEffect, useState } from "react";
+import { toast } from "react-toastify";
 import PagingComponent from "../../../components/PagingComponent";
 import Details from "../DetailsComponent/index.jsx";
 import Timesheet2 from "../Timesheet2Component";
@@ -24,7 +25,7 @@ const Timesheet1 = () => {
     useEffect(() => {
         const fetchTimesheets = async () => {
             try {
-                const response = await axios.get('https://66b19f8e1ca8ad33d4f4971e.mockapi.io/api/v1/timesheets');
+                const response = await axios.get('/api/timesheets');
                 const filteredTimesheets = response.data.map(timesheet => ({
                     id: timesheet.id,
                     employee_id: timesheet.employee_id,
@@ -59,13 +60,13 @@ const Timesheet1 = () => {
 
     const handleRowClick = async (timesheet) => {
         try {
-            const response = await axios.get(`https://66b19f8e1ca8ad33d4f4971e.mockapi.io/api/v1/timesheets/${timesheet.id}`);
+            const response = await axios.get(`/api/timesheets/${timesheet.id}`);
 
             // Extract the required fields from the response
-            const { employee_name, date, checkin, checkout_time, note } = response.data;
+            const { employee_name, date, checkin_time, checkout_time, note } = response.data;
 
             // Extract checkinhour and checkouthour from checkin and checkout_time (assuming they are in HH:mm format)
-            const checkinHour = checkin ? checkin.split(':')[0] : null;
+            const checkinHour = checkin_time ? checkin_time.split(':')[0] : null;
             const checkoutHour = checkout_time ? checkout_time.split(':')[0] : null;
 
             const selectedTimesheet = { employee_name, date, checkinHour, checkoutHour, note };
@@ -83,18 +84,18 @@ const Timesheet1 = () => {
         setSearchTerm(event.target.value);
     };
 
-    const handleImport = (importedData) => {
-        setTimesheets(importedData);
+    const handleImport = async (importedData) => {
+        const results = await Promise.allSettled(importedData.map(saveTimesheet));
+        const saved = results.filter(result => result.status === 'fulfilled').map(result => result.value);
+        setTimesheets(previous => [...previous, ...saved]);
+        if (saved.length !== importedData.length) toast.error('Một số dòng chấm công chưa được lưu.');
     };
 
-    const handleAddTimesheet = (newTimesheet) => {
-        setTimesheets([...timesheets, newTimesheet]);
-        setFilteredTimesheets([...filteredTimesheets, newTimesheet]);
-    };
+    const saveTimesheet = async (record) => (await axios.post('/api/timesheets', record)).data;
 
-    const handleDeleteTimesheet = (id) => {
-        setTimesheets(prevTimesheets => prevTimesheets.filter(timesheet => timesheet.id !== id));
-        setFilteredTimesheets(prevFilteredTimesheets => prevFilteredTimesheets.filter(timesheet => timesheet.id !== id));
+    const handleAddTimesheet = async (record) => {
+        const saved = await saveTimesheet(record);
+        setTimesheets(previous => [...previous, saved]);
     };
 
     const headers = ['ID', 'Tên nhân viên', 'Trạng thái', 'Action'];
@@ -144,7 +145,7 @@ const Timesheet1 = () => {
                 </div>
                 <div className="card-pre-body d-flex mt-3 justify-content-between">
                     <div className="form-search w-100">
-                        <form className="form-inline d-flex justify-content-between w-100">
+                        <div className="form-inline d-flex justify-content-between w-100">
                             <div className="flex-grow-1">
                                 <input
                                     type="text"
@@ -159,14 +160,15 @@ const Timesheet1 = () => {
                                     <FontAwesomeIcon icon="fas fa-plus">Add</FontAwesomeIcon>
                                 </Timesheet2>
                             </div>
-                        </form>
+                        </div>
                     </div>
                 </div>
                 <div className="card-body mt-2">
                     <div className="table-responsive table-hover justify-content-center align-items-center" style={{ width: 'auto' }}>
                         <TimesheetTable
                             timesheets={currentItems}
-                            setTimesheets={handleDeleteTimesheet}
+                            setTimesheets={setTimesheets}
+                            onCheckin={(entry) => setTimesheets(previous => [...previous, entry])}
                             onRowClick={handleRowClick}  // Pass the onRowClick handler
                         />
                     </div>
@@ -179,6 +181,7 @@ const Timesheet1 = () => {
                     />
                 </div>
                 <Details timesheet={selectedTimesheet} setTimesheets={setSelectedTimesheet} />  {/* Pass selectedTimesheet to Details */}
+                {error && <p role="alert">{error}</p>}
             </div>
         </div>
     );

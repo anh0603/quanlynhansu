@@ -105,7 +105,7 @@ export default function TimeOffComponent() {
     const handleModalInfo = async (item) => {
         const timeOffId = item.data[0];
         const timeOffResponse = await fetchTimeOffById(timeOffId);
-        const timeOff = timeOffResponse[0];
+        const timeOff = timeOffResponse?.[0];
         if (timeOff) {
             setModalContent({
                 title: 'Thông tin chi tiết nghỉ phép', content: (<div>
@@ -152,7 +152,7 @@ export default function TimeOffComponent() {
     const handleUpdateTimeOff = async (item) => {
         const timeOffId = item.data[0];
         const timeOffResponse = await fetchTimeOffById(timeOffId);
-        const timeOff = timeOffResponse[0];
+        const timeOff = timeOffResponse?.[0];
         if (timeOff) {
             setFormValue({
                 timeOffId: timeOff.timeOffId,
@@ -175,7 +175,7 @@ export default function TimeOffComponent() {
         if (confirmDelete) {
             try {
                 await deleteTimeOff(timeOffId);
-                setTimeOff(timeOff.filter(timeOff => timeOff.id !== timeOffId));
+                setTimeOff(timeOff.filter((item) => String(item.timeOffId) !== String(timeOffId)));
                 toast.success("Xóa thành công");
                 const updateTimeOff = await fetchTimeOff();
                 setTimeOff(updateTimeOff);

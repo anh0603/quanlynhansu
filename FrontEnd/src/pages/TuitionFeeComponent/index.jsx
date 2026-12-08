@@ -25,7 +25,7 @@ const INITIAL_STATE = {
                 type: "select",
                 label: "ID Học viên",
                 placeholder: "Nhập ID học viên",
-                apiUrl: "/data/hocvien.json",
+                apiUrl: "/api/tuition-students",
                 defaultOption: { value: "", label: "Chọn hoc vien" },
                 validation: Yup.string().required('Hoc vien là bắt buộc'),
             },
@@ -34,7 +34,7 @@ const INITIAL_STATE = {
                 type: "select",
                 label: "ID Chương trình đào tạo",
                 placeholder: "Nhập ID chương trình đào tạo",
-                apiUrl: "/data/program.json",
+                apiUrl: "/api/tuition-programs",
                 defaultOption: { value: "", label: "Chọn 1 chương trình đào tạo" },
                 validation: Yup.string().required('Tên chương trình là bắt buộc '),
             },
@@ -53,7 +53,7 @@ const INITIAL_STATE = {
                 type: "select",
                 label: "Phương thức thanh toán",
                 placeholder: "Chon phương thức thanh toán",
-                apiUrl: "/data/phuongthucthanhtoan.json",
+                apiUrl: "/api/payment-methods",
                 defaultOption: { value: "", label: "Chon phương thức thanh toán" },
                 validation: Yup.string().required('Phuong thuc thanh toan là bắt buộc '),
             },
@@ -67,14 +67,15 @@ const INITIAL_STATE = {
             },
             {
                 name: "trang_thai",
-                type: "text",
+                type: "select",
                 label: "Trạng thái",
-                placeholder: "Nhập ghi chú",
+                apiUrl: "/data/status.json",
+                defaultOption: { value: "", label: "Chọn trạng thái" },
                 validation: Yup.string(),
             },
             {
                 name: "ghi_chu",
-                type: "textarea",
+                type: "text",
                 label: "Ghi chú",
                 placeholder: "Nhập ghi chú",
                 validation: Yup.string(),
@@ -82,7 +83,7 @@ const INITIAL_STATE = {
         ],
         initialIsEdit: false,
         initialIdCurrent: null,
-        api: API.SUBJECT,
+        api: API.TUITION,
     },
 };
 const COLUMNS = [
@@ -115,21 +116,14 @@ const TuitionFeeComponent = () => {
     const [programOptions, setProgramOptions] = useState([]);
     const [hocvienOptions, setHocvienOptions] = useState([]);
     const [paymentOptions, setPaymentOptions] = useState([]);
-    const [formData, setFormData] = useState({
-        subject_id: "",
-        subject_name: "",
-        status: "",
-        training_duration: "",
-        training_program_id: "",
-    });
+    const [formData, setFormData] = useState({});
 
-    const api = API.SUBJECT;
+    const api = API.TUITION;
 
     // Fetch data with optional filters
     const fetchData = useCallback(
         async (search = "", page = 1) => {
             try {
-                if (search !== "" || status !== "" || program !== "") page = 1;
                 // const { data } = await axios.get(api, {
                 //     params: {
                 //         page: page,
@@ -139,12 +133,12 @@ const TuitionFeeComponent = () => {
                 //         program,
                 //     },
                 // });
-                const { data } = await axios.get(`https://66aa0b5b613eced4eba7559a.mockapi.io/tuitiofee?search=${search}&page=${page}&limit=5`);
+                const { data } = await axios.get(api, { params: { search, page, limit: 5, status, program } });
                 setState(prevState => ({
                     ...prevState,
-                    dataTable: data,
+                    dataTable: data.content,
                 }));
-                setCurrentPage(page);
+                setCurrentPage(data.page);
                 setTotalPages(data.totalPages);
             } catch (error) {
                 console.error("Error fetching data:", error);
@@ -170,9 +164,8 @@ const TuitionFeeComponent = () => {
     }, []);
 
     useEffect(() => {
-        fetchData("", currentPage);
-        fetchOptions();
-    }, [fetchData, currentPage]);
+        fetchData(searchTerm, currentPage);
+    }, [fetchData, currentPage]); // Search button also loads the first page.
 
     const handlePageChange = useCallback((pageNumber) => {
         setCurrentPage(pageNumber);
@@ -182,9 +175,9 @@ const TuitionFeeComponent = () => {
         try {
             const [statusResponse, programResponse,hocvienResponse, paymentResponse] = await Promise.all([
                 axios.get("/data/status.json"),
-                axios.get("/data/program.json"),
-                axios.get("/data/hocvien.json"),
-                axios.get("/data/phuongthucthanhtoan.json")
+                axios.get("/api/tuition-programs"),
+                axios.get("/api/tuition-students"),
+                axios.get("/api/payment-methods")
             ]);
             setStatusOptions(statusResponse.data);
             setProgramOptions(programResponse.data);
@@ -194,42 +187,19 @@ const TuitionFeeComponent = () => {
             console.error("Error fetching options:", error);
         }
     }, []);
+    useEffect(() => { fetchOptions(); }, [fetchOptions]);
 
     // Hàm xử lý xác nhận xóa
     const confirmDelete = (item) => {
-        setDeleteItemId(item.subject_id);
+        setDeleteItemId(item.id);
         setShowConfirmModal(true);
     };
 
-    const handleSubmit = async (data) => {
-        // e.preventDefault();
-        try {
-            console.log("FROM FORM : ", data)
-            const url = actionModal === 'EDIT' ? `${api}/${initialIdCurrent}` : api;
-            const method = actionModal === 'EDIT' ? axios.put : axios.post;
-            await method(url,data );
-            toast.success(`${actionModal === 'EDIT' ? 'Cập nhật' : 'Thêm mới'} thành công!`);
-            fetchData(searchTerm, currentPage);
-            setFormData({
-                subject_id: "",
-                subject_name: "",
-                status: "",
-                training_duration: "",
-                training_program_id: "",
-            });
-        } catch (error) {
-            console.error(`Error ${actionModal.toLowerCase()} item:`, error);
-            toast.error(`Failed to ${actionModal.toLowerCase()} item.`);
-        }
+    const resetForm = () => {
+        setActionModal('CREATE');
+        setInitialIdCurrent(null);
+        setFormData({});
     };
-
-    useEffect(() => {
-        if (actionModal === 'EDIT' || actionModal === 'VIEW') {
-            axios.get(`${api}/${initialIdCurrent}`)
-                .then(res => setFormData(res.data))
-                .catch(err => console.error('Error fetching data:', err));
-        }
-    }, [actionModal, initialIdCurrent]);
 
     return (
         <>
@@ -255,15 +225,14 @@ const TuitionFeeComponent = () => {
                             <div className="card">
                                 <div className="card-body">
                                     <FormComponentWithValidation
-                                        formFieldsProp={state.modalProps.formFieldsProp}
-                                        initialData={formData}
-                                        actionModal={actionModal}
-                                        onSubmit={handleSubmit}
-                                        onCancel={() => {
-                                            setState(prev => ({ ...prev, modalShow: false }));
-                                        }}
-                                        statusOptions={statusOptions}
-                                        programOptions={programOptions}
+                                        fields={state.modalProps.formFieldsProp}
+                                        dataForm={formData}
+                                        action={actionModal}
+                                        api={api}
+                                        idCurrent={initialIdCurrent}
+                                        getData={() => fetchData(searchTerm, currentPage)}
+                                        onClose={resetForm}
+                                        title="Thông tin học phí"
                                     />
                                 </div>
                             </div>
@@ -354,21 +323,21 @@ const TuitionFeeComponent = () => {
                                         </thead>
                                         <tbody>
                                         {state.dataTable.map((item, index) => (
-                                            <tr key={item.subject_id}>
-                                                <td>{index + 10 * (currentPage - 1) + 1}</td>
+                                            <tr key={item.id}>
+                                                <td>{index + 5 * (currentPage - 1) + 1}</td>
                                                 <td>
-                                                    {hocvienOptions.find(hocvien => hocvien.id === item.id_hoc_vien)?.name || 'N/A'}
+                                                    {hocvienOptions.find(hocvien => String(hocvien.id) === String(item.id_hoc_vien))?.name || 'N/A'}
                                                 </td>
                                                 <td>
-                                                    {programOptions.find(program => program.id === item.id_ctdt)?.name || 'N/A'}
+                                                    {programOptions.find(program => String(program.id) === String(item.id_ctdt))?.name || 'N/A'}
                                                 </td>
                                                 <td>{item.so_tien}</td>
                                                 <td>
-                                                    {paymentOptions.find(payment => payment.id === item.phuong_thuc_thanh_toan)?.name || 'N/A'}
+                                                    {paymentOptions.find(payment => String(payment.id) === String(item.phuong_thuc_thanh_toan))?.name || 'N/A'}
                                                 </td>
                                                 <td>{item.ngay_thanh_toan ? new Date(item.ngay_thanh_toan).toLocaleDateString() : 'N/A'}</td>
                                                 <td >
-                                                    {item.trang_thai}
+                                                    {statusOptions.find(option => String(option.id) === String(item.trang_thai))?.name || item.trang_thai}
                                                 </td>
                                                 <td>{item.ghi_chu || ''}</td>
                                                 <td className="d-flex col-2">
@@ -377,7 +346,7 @@ const TuitionFeeComponent = () => {
                                                         className="me-1"
                                                         onClick={() => {
                                                             setFormData(item)
-                                                            setInitialIdCurrent(item.subject_id);
+                                                            setInitialIdCurrent(item.id);
                                                             setActionModal('VIEW')
                                                         }}
                                                     >
@@ -388,7 +357,7 @@ const TuitionFeeComponent = () => {
                                                         className="me-1"
                                                         onClick={() => {
                                                             setFormData(item)
-                                                            setInitialIdCurrent(item.subject_id);
+                                                            setInitialIdCurrent(item.id);
                                                             setActionModal('EDIT')
                                                         }}
                                                     >

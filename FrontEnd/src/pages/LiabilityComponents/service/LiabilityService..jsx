@@ -1,8 +1,8 @@
 //
 import axios from "axios";
 
-const API_LIABILITY = "https://66b2f5cb7fba54a5b7eaec0b.mockapi.io/list_debt";
-const API_OPTION = "https://66b2f5cb7fba54a5b7eaec0b.mockapi.io/options";
+const API_LIABILITY = "/api/list_debt";
+const API_OPTION = "/api/options";
 
 export const fetch_ListLiability = async () => {
     try {

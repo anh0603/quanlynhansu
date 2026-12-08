@@ -4,7 +4,7 @@ import 'bootstrap/dist/css/bootstrap.min.css';
 import {fetchAllPosition, fetchDepartment} from "../../PositionComponents/PositionService/positionService";
 import {fetchRoles} from "../PersonnelService/PersonnelSevice";
 
-const PersonnelForm = ({onSubmit, personnels}) => {
+const PersonnelForm = ({onSubmit}) => {
     const [formData, setFormData] = useState({
         employeeCode: '',
         employeeName: '',
@@ -13,7 +13,6 @@ const PersonnelForm = ({onSubmit, personnels}) => {
         citizenId: '',
         address: '',
         email: '',
-        password: '',
         phoneNumber: '',
         image: '',
         status: 1,
@@ -54,93 +53,13 @@ const PersonnelForm = ({onSubmit, personnels}) => {
         }
     };
 
-    // const validate = () => {
-    //     const newErrors = {};
-    //     const isNumber = value => /^\d+$/.test(value);
-    //     const isValidEmail = email => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
-    //
-    //     if (!formData.employeeCode) {
-    //         newErrors.employeeCode = 'Mã nhân viên không được để trống';
-    //     }
-    //     else if (personnels.some(personnel => personnel.employeeCode === formData.employeeCode)) {
-    //         newErrors.employeeCode = 'Mã nhân viên đã tồn tại';
-    //     }
-    //
-    //     if (!formData.employeeName) newErrors.employeeName = 'Tên nhân viên không được để trống';
-    //
-    //     if (!formData.citizenId) {
-    //         newErrors.citizenId = 'citizenId không được để trống';
-    //     } else if (!isNumber(formData.citizenId)) {
-    //         newErrors.citizenId = 'citizenId chỉ được chứa số';
-    //     } else if (formData.citizenId.length !== 12) {
-    //         newErrors.citizenId = 'citizenId phải là 12 ký tự';
-    //     } else if (personnels.some(personnel => personnel.citizenId === formData.citizenId)) {
-    //         newErrors.citizenId = 'citizenId đã tồn tại';
-    //     }
-    //
-    //     if (!formData.positionId || formData.positionId === "--Chọn chức vụ--") {
-    //         newErrors.positionId = 'Chức vụ không được để trống';
-    //     }
-    //     if (!formData.departmentName) newErrors.departmentName = 'Tên Phòng ban không được để trống';
-    //     if (!formData.address) newErrors.address = 'Địa chỉ không được để trống';
-    //     if (!formData.gender || formData.gender === "--Chọn giới tính--") {
-    //         newErrors.gender = 'Giới tính không được để trống';
-    //     }
-    //
-    //     if (!formData.phoneNumber) {
-    //         newErrors.phoneNumber = 'Số điện thoại không được để trống';
-    //     } else if (!isNumber(formData.phoneNumber)) {
-    //         newErrors.phoneNumber = 'Số điện thoại chỉ được chứa số';
-    //     } else if (formData.phoneNumber.length !== 10) {
-    //         newErrors.phoneNumber = 'Số điện thoại phải là 10 ký tự';
-    //     }
-    //     if (!formData.email) {
-    //         newErrors.email = 'Email không được để trống';
-    //     } else if (!isValidEmail(formData.email)) {
-    //         newErrors.email = 'Email không hợp lệ';
-    //     }
-    //     if (!formData.dateOfBirth) {
-    //         newErrors.dateOfBirth = 'Ngày sinh không được để trống';
-    //     }
-    //
-    //     if (!formData.roleId) {
-    //         newErrors.roleId = 'Vai trò không được để trống';
-    //     }
-    //     if (!formData.departmentId) {
-    //         newErrors.departmentId = 'Phòng ban không được để trống';
-    //     }
-    //
-    //     if (!formData.password) {
-    //         newErrors.password = 'Mật khẩu không được để trống';
-    //     }
-    //
-    //     return newErrors;
-    // };
-
-    const handleSubmit = (e) => {
-        e.preventDefault();
-
-        onSubmit({
-            ...formData,
-            status: 1
-        });
-
-        setFormData({
-            employeeCode: '',
-            employeeName: '',
-            dateOfBirth: '',
-            gender: '',
-            citizenId: '',
-            address: '',
-            email: '',
-            password: '',
-            phoneNumber: '',
-            image: '',
-            status: 1,
-            positionId: '',
-            departmentId: '',
-            roleId: ''
-        })
+    const handleSubmit = (event) => {
+        event.preventDefault();
+        const nextErrors = {};
+        if (!formData.employeeCode.trim()) nextErrors.employeeCode = 'Nhập mã nhân viên';
+        if (!formData.employeeName.trim()) nextErrors.employeeName = 'Nhập tên nhân viên';
+        setErrors(nextErrors);
+        if (!Object.keys(nextErrors).length) onSubmit(formData);
     };
 
     return (
@@ -289,19 +208,6 @@ const PersonnelForm = ({onSubmit, personnels}) => {
 
                 <div className="col-md-12 d-flex">
 
-                    <div className="form-group col-md-6">
-                        <div className="form-group">
-                            <FormInput
-                                label="Mật khẩu"
-                                type="text"
-                                name="password"
-                                value={formData.password}
-                                onChange={handleChange}
-                                error={errors.password}
-                            />
-                        </div>
-                    </div>
-
                     <div className="col-md-6">
                         <label>Vai trò</label>
                         <select
@@ -312,7 +218,7 @@ const PersonnelForm = ({onSubmit, personnels}) => {
                             <option value="">--Chọn vai trò--</option>
                             {
                                 roles.map((item) => {
-                                    return <option key={item.id} value={item.id}>{item.roleCode}</option>;
+                                    return <option key={item.id} value={item.id}>{item.roleName || item.roleCode}</option>;
                                 })
                             }
                         </select>

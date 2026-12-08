@@ -13,8 +13,10 @@ import {
   AllowanceComponents,
   ClassComponent,
   ExamComponent,
-  PositionComponents, TrainningProgramComponent,
+  PositionComponents, TrainningProgramComponent, ReservationComponent, TuitionFeeComponent,
 } from "../pages";
+import StudentComponent from "../pages/StudentComponent";
+import TimesheetComponent from "../pages/TimesheetComponent";
 import OvertimeComponent from "../pages/OvertimeComponent";
 import SalaryAdvanceComponent from "../pages/SalaryAdvanceComponent";
 import TimeOffComponent from "../pages/TimeOffComponent";
@@ -99,7 +101,7 @@ export const routeSideBar = [
         name: "Quản lý chấm công",
         icon: "nav-icon fas fa-calendar-check",
         to: "/checkins",
-        component: "",
+        component: TimesheetComponent,
         child: [],
       },
       {
@@ -135,7 +137,7 @@ export const routeSideBar = [
         name: "Quản lý học viên",
         icon: "nav-icon fas fa-user",
         to: "/students",
-        component: BookComponent,
+        component: StudentComponent,
       },
       {
         name: "Quản lý môn học",
@@ -153,7 +155,7 @@ export const routeSideBar = [
         name: "Quản lý bảo lưu",
         icon: "nav-icon fas fa-pause-circle",
         to: "/reservations",
-        component: BookComponent,
+        component: ReservationComponent,
       },
       {
         name: "Quản lý thành viên lớp",
@@ -208,7 +210,7 @@ export const routeSideBar = [
         name: "Quản lý học phí",
         icon: "nav-icon fas fa-money-bill-wave",
         to: "/tuitionfee",
-        // component: TuitionFeeComponent,
+        component: TuitionFeeComponent,
       },
       {
         name: "Chến dịch quảng cáo",

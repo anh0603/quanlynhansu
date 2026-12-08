@@ -111,8 +111,10 @@ const ContractComponents = () => {
         await loadContracts();
         setEditModalShow(false);
         toast.success("Thêm hợp đồng thành công!");
+        return true;
     } catch (error) {
         toast.error("Có lỗi xảy ra khi thêm hợp đồng!");
+        return false;
     } finally {
         setIsLoading(false);
     }

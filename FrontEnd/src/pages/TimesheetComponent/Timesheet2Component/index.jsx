@@ -3,7 +3,6 @@ import { Modal, Button } from 'react-bootstrap';
 
 const Timesheet2 = ({ onAddTimesheet }) => {
     const [show, setShow] = useState(false);
-    const [id, setId] = useState('');
     const [employeeId, setEmployeeId] = useState('');
     const [employeeName, setEmployeeName] = useState('');
     const [status, setStatus] = useState('');
@@ -11,16 +10,21 @@ const Timesheet2 = ({ onAddTimesheet }) => {
     const handleClose = () => setShow(false);
     const handleShow = () => setShow(true);
 
-    const handleSubmit = (e) => {
+    const [error, setError] = useState('');
+    const handleSubmit = async (e) => {
         e.preventDefault();
         const newTimesheet = {
-            id,
             employee_id: employeeId,
             employee_name: employeeName,
             status
         };
-        onAddTimesheet(newTimesheet);
-        setId('');
+        try {
+            await onAddTimesheet(newTimesheet);
+        } catch (error) {
+            setError(error.response?.data?.message || 'Không thể lưu chấm công.');
+            return;
+        }
+        setError('');
         setEmployeeId('');
         setEmployeeName('');
         setStatus('');
@@ -40,17 +44,7 @@ const Timesheet2 = ({ onAddTimesheet }) => {
                 </Modal.Header>
                 <Modal.Body>
                     <form onSubmit={handleSubmit} className="timesheet-form">
-                        <div className="form-group">
-                            <label htmlFor="id">ID</label>
-                            <input
-                                type="text"
-                                className="form-control"
-                                id="id"
-                                value={id}
-                                onChange={(e) => setId(e.target.value)}
-                                required
-                            />
-                        </div>
+                        {error && <p role="alert">{error}</p>}
                         <div className="form-group">
                             <label htmlFor="employeeId">Employee ID</label>
                             <input

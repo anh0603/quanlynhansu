@@ -1,19 +1,19 @@
 import React, {useEffect, useRef, useState} from 'react';
 import '../Personnel.scss';
 import {CSVLink} from "react-csv";
-import SearchComponents from "../../../components/SearchComponents";
 import ButtonComponents from "../../../components/ButtonComponents";
-import {fetchPersonel} from "../PersonnelService/PersonnelSevice";
+import {fetchPersonel, importPersonnel} from "../PersonnelService/PersonnelSevice";
 import {toast} from "react-toastify";
 
-const PersonnelTittleComponents = ({personnels = [], onSearch, onAddNewClick, currentPage}) => {
+const PersonnelTittleComponents = ({personnels = [], onSearch, onAddNewClick, currentPage, initialStatus}) => {
     const fileInputRef = useRef(null);
     const [dataExport, setDataExport] = useState([]);
     const [filteredPersionel, setFilterPersionel] = useState({});
+    const [searchTerm, setSearchTerm] = useState('');
     const [statusFilter, setStatusFilter] = useState({
         pageNo: 1,
         pageSize: 10,
-        status: null,
+        status: initialStatus,
         keyword: null
     });
 
@@ -36,10 +36,12 @@ const PersonnelTittleComponents = ({personnels = [], onSearch, onAddNewClick, cu
         onSearch(filteredPersionel);
     }, [filteredPersionel]);
 
-    const handleSearch = (searchTerm) => {
+    const handleSearch = (event) => {
+        event.preventDefault();
         setStatusFilter(prev => ({
             ...prev,
-            keyword: searchTerm
+            keyword: searchTerm.trim(),
+            pageNo: 1,
         }));
     };
 
@@ -54,15 +56,15 @@ const PersonnelTittleComponents = ({personnels = [], onSearch, onAddNewClick, cu
     const getPersinelExport = (event, done) => {
         if (personnels && personnels.length > 0) {
             const result = [
-                ["Tên bằng cấp", "Tên nhân viên", "Thời hạn", "Trạng thái"]
+                ["Mã nhân viên", "Tên nhân viên", "Email", "Trạng thái"]
             ];
 
             personnels.forEach((item) => {
                 result.push([
-                    item.qualificationName,
+                    item.employeeCode,
                     item.employeeName,
-                    item.expiryDate,
-                    item.status === 1 ? 'Còn hạn' : 'Hết hạn'
+                    item.email,
+                    item.status ? 'Active' : 'Inactive'
                 ]);
             });
 
@@ -74,66 +76,63 @@ const PersonnelTittleComponents = ({personnels = [], onSearch, onAddNewClick, cu
     };
 
 
-    const handleFileChange = (event) => {
-        const file = event.target.files[0];
-
-        // if (file) {
-        //     uploadFile(file)
-        //         .then(response => {
-        //             toast.success('File uploaded successfully');
-        //         })
-        //         .catch(error => {
-        //             toast.error('Failed to upload file');
-        //         });
-        // } else {
-        //     toast.error('No file selected');
-        // }
+    const handleFileChange = async (event) => {
+        const [file] = event.target.files;
+        event.target.value = '';
+        if (!file) return;
+        try {
+            const count = await importPersonnel(file);
+            setFilterPersionel(await fetchPersonel(statusFilter));
+            toast.success(`Đã nhập ${count} nhân viên.`);
+        } catch (error) {
+            toast.error(error.response?.data?.message || 'Không thể nhập danh sách nhân viên.');
+        }
     };
 
 
     return (
-        <div className="row personnel-tittle d-flex justify-content-between align-items-center">
-            <div className="col-sm-4">
-                <h2>DANH SÁCH NHÂN VIÊN</h2>
+        <div className="personnel-heading">
+            <div className="personnel-heading-row">
+                <div><h1>Danh sách nhân viên</h1><p>Tìm kiếm và cập nhật hồ sơ nhân sự.</p></div>
+                <ButtonComponents className="btn btn-primary" onClick={onAddNewClick}>
+                    <i className="bi bi-plus-lg" aria-hidden="true" /> Thêm mới
+                </ButtonComponents>
             </div>
-            <div className="col-sm-8 d-flex justify-content-end align-items-center">
-                <div className="d-flex ms-auto">
+            <div className="personnel-toolbar">
+                <div className="personnel-filters">
+                    <form className="personnel-search" onSubmit={handleSearch}>
+                        <input type="search" value={searchTerm} onChange={event => setSearchTerm(event.target.value)}
+                            placeholder="Tìm theo tên hoặc mã nhân viên" aria-label="Tìm nhân viên" />
+                        <button type="submit" aria-label="Tìm kiếm"><i className="bi bi-search" aria-hidden="true" /></button>
+                    </form>
                     <select
-                        className="form-select form-select-sm"
+                        className="form-select"
+                        aria-label="Lọc theo trạng thái"
                         value={statusFilter.status || ''}
                         onChange={(e) => {
                             setStatusFilter((prev) => ({
                                 ...prev,
-                                status: e.target.value
+                                status: e.target.value,
+                                pageNo: 1,
                             }));
                         }}
 
                     >
-                        <option value="">All Status</option>
-                        <option value={1}>Active</option>
-                        <option value={0}>Inactive</option>
+                        <option value="">Mọi trạng thái</option>
+                        <option value={1}>Đang hoạt động</option>
+                        <option value={0}>Ngừng hoạt động</option>
                     </select>
-
-                    <SearchComponents
-                        onSearch={handleSearch}
-                        placeholder="Tìm kiếm..."
-                        className="me-2"
-                    />
                 </div>
+                <div className="personnel-file-actions">
                 <ButtonComponents
-                    className='btn btn-success me-2'
-                    onClick={onAddNewClick}
-                >
-                    Thêm mới
-                </ButtonComponents>
-                <ButtonComponents
-                    className='btn btn-danger me-2'
+                    className="btn personnel-secondary"
                     onClick={handleImportClick}
                 >
-                    <i className="fas fa-file-excel"></i>&nbsp;
+                    <i className="bi bi-upload" aria-hidden="true" /> Nhập CSV
                 </ButtonComponents>
                 <input
                     type="file"
+                    accept=".csv"
                     id="import"
                     ref={fileInputRef}
                     onChange={handleFileChange}
@@ -146,10 +145,11 @@ const PersonnelTittleComponents = ({personnels = [], onSearch, onAddNewClick, cu
                     asyncOnClick={true}
                     onClick={getPersinelExport}
                     filename={"List-personnel.csv"}
-                    className="btn btn-primary"
+                    className="btn personnel-secondary"
                 >
-                    <i className="fas fa-file-export"></i>&nbsp;
+                    <i className="bi bi-download" aria-hidden="true" /> Xuất CSV
                 </CSVLink>
+                </div>
             </div>
         </div>
     );

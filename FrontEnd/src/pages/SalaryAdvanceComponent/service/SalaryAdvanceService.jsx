@@ -1,6 +1,6 @@
     import axios from "axios";
 
-const API = "http://localhost:9002/hr/salaryAdvances";
+const API = "/hr/salaryAdvances";
 
 export const fetchSalaryAdvance = async () => {
     try {

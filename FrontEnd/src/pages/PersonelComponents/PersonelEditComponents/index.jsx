@@ -11,20 +11,20 @@ const PersonnelEditComponent = ({ show, handleClose, personnel, onSave, personne
         allowanceId: '',
         qualificationId: '',
         contractId: '',
-        employeeId: '',
+        employeeCode: '',
         employeeName: '',
         positionName: '',
         departmentName: '',
         contractName: '',
-        date: '',
+        dateOfBirth: '',
         address: '',
         gender: '',
         email: '',
         phoneNumber: '',
-        CCCD: '',
+        citizenId: '',
         qualificationName: '',
         status: true,
-        image: [],
+        image: null,
         updated_at: "",
     });
 
@@ -36,20 +36,20 @@ const PersonnelEditComponent = ({ show, handleClose, personnel, onSave, personne
                 allowanceId: personnel.allowanceId || '',
                 qualificationId: personnel.qualificationId || '',
                 contractId: personnel.contractId || '',
-                employeeId: personnel.employeeId || '',
+                employeeCode: personnel.employeeCode || '',
                 employeeName: personnel.employeeName || '',
                 positionName: personnel.positionName || '',
                 departmentName: personnel.departmentName || '',
-                date: personnel.date || '',
+                dateOfBirth: personnel.dateOfBirth || '',
                 address: personnel.address || '',
-                gender: personnel.gender || '',
+                gender: personnel.gender ?? '',
                 email: personnel.email || '',
                 phoneNumber: personnel.phoneNumber || '',
-                CCCD: personnel.CCCD || '',
+                citizenId: personnel.citizenId || '',
                 contractName: personnel.contractName || '',
                 qualificationName: personnel.qualificationName || '',
                 status: personnel.status || false,
-                image: personnel.image || [],
+                image: null,
                 updated_at: personnel.updatedd_at || "",
             });
         }
@@ -62,7 +62,7 @@ const PersonnelEditComponent = ({ show, handleClose, personnel, onSave, personne
         if (files) {
             setFormData({
                 ...formData,
-                [name]: Array.from(files)
+                [name]: files[0]
             });
         } else if (name === "status") {
             setFormData({
@@ -82,37 +82,23 @@ const PersonnelEditComponent = ({ show, handleClose, personnel, onSave, personne
         const isNumber = value => /^\d+$/.test(value);
         const isValidEmail = email => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
         // Kiểm tra mã CCCD
-        if (!formData.CCCD) {
-            newErrors.CCCD = 'CCCD không được để trống';
-        } else if (!/^\d+$/.test(formData.CCCD)) {
-            newErrors.CCCD = 'CCCD chỉ được chứa số';
-        } else if (formData.CCCD.length !== 12) {
-            newErrors.CCCD = 'CCCD phải là 12 ký tự';
-        } else if (personnels.length > 0 && personnels.some(personnel => personnel.CCCD === formData.CCCD && personnel.id !== formData.id)) {
-            newErrors.CCCD = 'CCCD đã tồn tại';
+        if (formData.citizenId && !/^\d{12}$/.test(formData.citizenId)) {
+            newErrors.citizenId = 'CCCD phải gồm 12 chữ số';
+        } else if (formData.citizenId && personnels.some(personnel => personnel.citizenId === formData.citizenId && personnel.id !== formData.id)) {
+            newErrors.citizenId = 'CCCD đã tồn tại';
         }
-        if (!formData.phoneNumber) {
-            newErrors.phoneNumber = 'Số điện thoại không được để trống';
-        } else if (!isNumber(formData.phoneNumber)) {
+        if (formData.phoneNumber && !isNumber(formData.phoneNumber)) {
             newErrors.phoneNumber = 'Số điện thoại chỉ được chứa số';
-        } else if (formData.phoneNumber.length !== 10) {
+        } else if (formData.phoneNumber && formData.phoneNumber.length !== 10) {
             newErrors.phoneNumber = 'Số điện thoại phải là 10 ký tự';
         }
-        if (!formData.qualificationName) {
-            newErrors.qualificationName = 'Bằng cấp không được để trống';
-        }
-        if (!formData.email) {
-            newErrors.email = 'Email không được để trống';
-        } else if (!isValidEmail(formData.email)) {
+        if (formData.email && !isValidEmail(formData.email)) {
             newErrors.email = 'Email không hợp lệ';
-        }
-        if (!formData.date) {
-            newErrors.date = 'Ngày sinh không được để trống';
         }
         return newErrors;
     };
 
-    const handleSave = (e) => {
+    const handleSave = async (e) => {
         e.preventDefault();
 
         // Gọi hàm validate để kiểm tra các lỗi trong form
@@ -127,9 +113,7 @@ const PersonnelEditComponent = ({ show, handleClose, personnel, onSave, personne
                 id: personnel.id,
                 updated_at: new Date().toISOString(), // Cập nhật thời gian
             };
-            onSave(updateddPersonnel);
-            handleClose();
-            setErrors({});
+            await onSave(updateddPersonnel);
         }
 
 
@@ -148,8 +132,8 @@ const PersonnelEditComponent = ({ show, handleClose, personnel, onSave, personne
                             <input
                                 type="text"
                                 className="form-control"
-                                name="employeeId"
-                                value={formData.employeeId}
+                                name="employeeCode"
+                                value={formData.employeeCode}
                                 onChange={handleChange}
                                 disabled
                             />
@@ -162,7 +146,7 @@ const PersonnelEditComponent = ({ show, handleClose, personnel, onSave, personne
                                 name="employeeName"
                                 value={formData.employeeName}
                                 onChange={handleChange}
-                                disabled
+                                required
                             />
                         </div>
                         <div className="form-group">
@@ -180,8 +164,8 @@ const PersonnelEditComponent = ({ show, handleClose, personnel, onSave, personne
                             <input
                                 type="date"
                                 className="form-control"
-                                name="date"
-                                value={formData.date}
+                                name="dateOfBirth"
+                                value={formData.dateOfBirth}
                                 onChange={handleChange}
                             />
                             {errors.date && <span className="text-danger">{errors.date}</span>}
@@ -246,12 +230,12 @@ const PersonnelEditComponent = ({ show, handleClose, personnel, onSave, personne
                             <label>CCCD</label>
                             <input
                                 type="text"
-                                name="CCCD"
+                                name="citizenId"
                                 className="form-control"
-                                value={formData.CCCD}
+                                value={formData.citizenId}
                                 onChange={handleChange}
                             />
-                            {errors.CCCD && <span className="text-danger">{errors.CCCD}</span>}
+                            {errors.citizenId && <span className="text-danger">{errors.citizenId}</span>}
                         </div>
                         <div className="form-group">
                             <label>Bằng cấp</label>
@@ -260,7 +244,7 @@ const PersonnelEditComponent = ({ show, handleClose, personnel, onSave, personne
                                 className="form-control"
                                 name="qualificationName"
                                 value={formData.qualificationName}
-                                onChange={handleChange}
+                                readOnly
                             />
 
                         </div>
@@ -295,7 +279,7 @@ const PersonnelEditComponent = ({ show, handleClose, personnel, onSave, personne
                                 className="form-control"
                                 name="image"
                                 onChange={handleChange}
-                                multiple
+                                accept="image/png,image/jpeg,image/gif,image/webp"
                             />
                             {Array.isArray(formData.image) && formData.image.length > 0 && (
                                 <div>

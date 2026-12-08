@@ -1,6 +1,6 @@
     import axios from "axios";
 
-const API = "http://localhost:9002/hr/timeOff";
+const API = "/hr/timeOff";
 
 export const fetchTimeOff = async () => {
     try {

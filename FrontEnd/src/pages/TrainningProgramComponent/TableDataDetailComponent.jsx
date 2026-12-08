@@ -18,7 +18,8 @@ const DataTableDetailComponent = ({ show, handleClose, data }) => {
     const getSubjects = async (currentPage, id) => {
         let response = await fetchSubjectsByProgramId(currentPage, id);
         if (response) {
-            setSubjects(response)
+            setSubjects(response.content)
+            setPageCount(response.totalPages)
         }
     }
     const handlePageClick = (event) => {
@@ -67,8 +68,8 @@ const DataTableDetailComponent = ({ show, handleClose, data }) => {
                             <tbody>
                                 {subjects.map((subject, index) => (
                                     <tr key={index}>
-                                        <td>{subject.name}</td>
-                                        <td>{subject.time}</td>
+                                        <td>{subject.subject_name}</td>
+                                        <td>{subject.training_duration}</td>
                                     </tr>
                                 ))}
                             </tbody>

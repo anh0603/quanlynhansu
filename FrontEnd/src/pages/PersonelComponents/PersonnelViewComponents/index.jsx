@@ -3,6 +3,7 @@ import { Button, Modal } from 'react-bootstrap';
 import InputComponents from "../../../components/InputComponents";
 
 const formatDateTime = (dateTime) => {
+    if (!dateTime) return '';
     const date = new Date(dateTime);
     const hours = String(date.getHours()).padStart(2, "0");
     const minutes = String(date.getMinutes()).padStart(2, "0");
@@ -29,7 +30,7 @@ const PersonnelViewComponents = ({ show, handleClose, personnel }) => {
                             <input
                                 type="text"
                                 className="form-control"
-                                value={personnel.id}
+                                value={personnel.employeeCode}
                                 readOnly
                             />
                         </div>
@@ -47,7 +48,7 @@ const PersonnelViewComponents = ({ show, handleClose, personnel }) => {
                             <input
                                 type="text"
                                 className="form-control"
-                                value={personnel.gender === 0 ? 'Nam' : 'Nữ'}
+                                value={String(personnel.gender) === '0' ? 'Nam' : String(personnel.gender) === '1' ? 'Nữ' : ''}
                                 readOnly
                             />
                         </div>
@@ -65,7 +66,7 @@ const PersonnelViewComponents = ({ show, handleClose, personnel }) => {
                             <input
                                 type="address"
                                 className="form-control"
-                                value={personnel.address}
+                                value={personnel.address || ''}
                                 readOnly
                             />
                         </div>
@@ -144,18 +145,16 @@ const PersonnelViewComponents = ({ show, handleClose, personnel }) => {
                             <input
                                 type="text"
                                 className="form-control"
-                                value={personnel.status === 1 ? 'Active' : 'Inactive'}
+                                value={personnel.status ? 'Active' : 'Inactive'}
                                 readOnly
                             />
                         </div>
                         <div className="form-group">
                             <label>Hình ảnh</label>
-                            {personnel.image && Array.isArray(personnel.image) && personnel.image.length > 0 ? (
+                            {personnel.image ? (
                                 <div className="mt-2">
-                                    {personnel.image.map((image, index) => (
-                                        <img key={index} src={`http://localhost:9002${personnel.image}`} alt={image.name} className="img-thumbnail mb-2"
-                                            style={{ width: '100px', height: '100px' }} />
-                                    ))}
+                                    <img src={personnel.image} alt="Ảnh nhân viên" className="img-thumbnail mb-2"
+                                        style={{ width: '100px', height: '100px', objectFit: 'cover' }} />
                                 </div>
                             ) : (
                                 <p>Chưa có hình ảnh</p>

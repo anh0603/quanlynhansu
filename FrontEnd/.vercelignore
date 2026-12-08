@@ -1,0 +1,12 @@
+.git
+.vercel
+.env*
+.local-data
+build
+node_modules
+public/data/personnel/
+public/data/contract/
+public/data/qualification/
+public/data/decision.json
+public/data/user.json
+public/data/SideBarItemComponent/

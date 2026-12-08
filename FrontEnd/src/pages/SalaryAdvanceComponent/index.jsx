@@ -103,7 +103,7 @@ export default function SalaryAdvanceComponent() {
     const handleModalInfo = async (item) => {
         const salaryAdvanceId = item.data[0];
         const salaryAdvanceResponse = await fetchSalaryAdvanceById(salaryAdvanceId);
-        const salaryAdvance = salaryAdvanceResponse[0];
+        const salaryAdvance = salaryAdvanceResponse?.[0];
         if (salaryAdvance) {
             setModalContent({
                 title: 'Thông tin chi tiết tạm ứng lương', content: (<div>
@@ -144,7 +144,7 @@ export default function SalaryAdvanceComponent() {
     const handleUpdateSalaryAdvance = async (item) => {
         const salaryAdvanceId = item.data[0];
         const salaryAdvanceResponse = await fetchSalaryAdvanceById(salaryAdvanceId);
-        const salaryAdvance = salaryAdvanceResponse[0];
+        const salaryAdvance = salaryAdvanceResponse?.[0];
         if (salaryAdvance) {
             setFormValue({
                 salaryAdvanceId:salaryAdvance.salaryAdvanceId,
@@ -166,7 +166,7 @@ export default function SalaryAdvanceComponent() {
         if (confirmDelete) {
             try {
                 await deleteSalaryAdvance(salaryAdvanceId);
-                setSalaryAdvance(salaryAdvance.filter(overtimes => overtimes.id !== salaryAdvanceId));
+                setSalaryAdvance(salaryAdvance.filter((item) => String(item.salaryAdvanceId) !== String(salaryAdvanceId)));
                 toast.success("Xóa thành công");
                 const updateOvertimes = await fetchSalaryAdvance();
                 setSalaryAdvance(updateOvertimes);

@@ -2,10 +2,10 @@
 
 import axios from 'axios';
 
-const apiEndpoint = 'https://66b080af6a693a95b538f138.mockapi.io/API/Personnels/personnel/personnel';
-const apiFetchPersinel ='http://localhost:9002/hr/employees/search';
-const fetchRole = 'http://localhost:9002/hr/roles/all';
-const apiAddPersonel = 'http://localhost:9002/hr/employees/create';
+const apiEndpoint = '/hr/employees';
+const apiFetchPersinel ='/hr/employees/search';
+const fetchRole = '/hr/roles/all';
+const apiAddPersonel = '/hr/employees/create';
 
 export const fetchRoles = async () => {
     try {
@@ -51,48 +51,31 @@ export const fetchPersonel = async (statusFilter) => {
     }
 };
 
-export const addPersonnel = async (newPersonnel) => {
-    try {
-
-        const formData = new FormData();
-        formData.append('employeeDTO', new Blob([JSON.stringify(newPersonnel)], { type: 'application/json' }));
-        formData.append('file', newPersonnel.image);
-
-        try {
-            const response = await axios.post(apiAddPersonel, formData, {
-                headers: {
-                    'Content-Type': 'multipart/form-data',
-                }
-            });
-            return response.data.data;
-        } catch (error) {
-            console.error('Có lỗi xảy ra khi thêm bằng cấp!', error);
-        }
-    } catch (error) {
-        console.error('Có lỗi xảy ra khi thêm nhân viên!', error);
-        throw error;
-    }
+const employeeForm = ({ image, ...employee }) => {
+    const form = new FormData();
+    form.append('employeeDTO', new Blob([JSON.stringify(employee)], { type: 'application/json' }));
+    if (image instanceof File) form.append('file', image);
+    return form;
 };
 
-export const updatePersonnel = async (updatedPersonnel) => {
-    try {
-        const response = await axios.put(`${apiEndpoint}/${updatedPersonnel.id}`, updatedPersonnel);
-        return response.data;
-    } catch (error) {
-        console.error('Có lỗi xảy ra khi cập nhật!', error);
-        throw error;
-    }
+export const addPersonnel = async (employee) => {
+    const response = await axios.post(apiAddPersonel, employeeForm(employee));
+    return response.data.data;
 };
 
-export const deletePersonnel = async (personnelId, personnelToUpdate) => {
-    try {
-        const response = await axios.put(`${apiEndpoint}/${personnelId}`, {
-            ...personnelToUpdate,
-            status: false
-        });
-        return response.data;
-    } catch (error) {
-        console.error('Có lỗi xảy ra khi cập nhật trạng thái nhân viên!', error);
-        throw error;
-    }
+export const updatePersonnel = async (employee) => {
+    const response = await axios.put(`${apiEndpoint}/${employee.id}`, employeeForm(employee));
+    return response.data.data;
+};
+
+export const deletePersonnel = async (id) => {
+    const response = await axios.put(`${apiEndpoint}/delete/${id}`);
+    return response.data.data;
+};
+
+export const importPersonnel = async (file) => {
+    const form = new FormData();
+    form.append('file', file);
+    const response = await axios.post(`${apiEndpoint}/upload/excel`, form);
+    return response.data.data.imported;
 };

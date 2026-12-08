@@ -166,7 +166,7 @@ const SubjectComponent = () => {
 
     // Hàm xử lý xác nhận xóa
     const confirmDelete = (item) => {
-        setDeleteItemId(item.subject_id);
+        setDeleteItemId(item.id);
         setShowConfirmModal(true);
     };
 
@@ -416,7 +416,7 @@ const SubjectComponent = () => {
                                                         className="me-1"
                                                         onClick={() => {
                                                            setFormData(item)
-                                                            setInitialIdCurrent(item.subject_id);
+                                                            setInitialIdCurrent(item.id);
                                                            setActionModal('VIEW')
                                                         }}
                                                     >
@@ -427,7 +427,7 @@ const SubjectComponent = () => {
                                                         className="me-1"
                                                         onClick={() => {
                                                             setFormData(item)
-                                                            setInitialIdCurrent(item.subject_id);
+                                                            setInitialIdCurrent(item.id);
                                                             setActionModal('EDIT')
                                                         }}
                                                     >

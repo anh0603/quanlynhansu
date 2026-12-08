@@ -1,4 +1,31 @@
-# Getting Started with Create React App
+# Quản lý nhân sự
+
+Dự án có backend local thay cho mã nguồn `backend-green` bị thiếu trong repo gốc. Lần chạy đầu có dữ liệu nhân sự mẫu. Các mục mới và tệp đính kèm được ghi vào `FrontEnd/.local-data/`.
+
+## Chạy trên Windows
+
+Mở PowerShell trong thư mục `FrontEnd` để cài và chạy API.
+
+```powershell
+npm.cmd install
+npm.cmd run api
+```
+
+Mở cửa sổ PowerShell thứ hai trong cùng thư mục để chạy giao diện.
+
+```powershell
+$env:PORT = '3001'
+$env:HOST = '127.0.0.1'
+npm.cmd start
+```
+
+Truy cập [danh sách nhân sự](http://localhost:3001/personnelList). Frontend chuyển tiếp yêu cầu API tới cổng 9002. Backend local chạy với dữ liệu mẫu và chưa có đăng nhập hoặc phân quyền.
+
+## Triển khai demo trên Vercel
+
+Kết nối repo GitHub trong phần **Settings → Git** của dự án Vercel và đặt **Root Directory** là `FrontEnd`. Chọn `main` làm **Production Branch** để Vercel tạo bản production sau mỗi lần push hoặc merge vào nhánh này. Bản demo sử dụng dữ liệu mẫu và chỉ hỗ trợ đọc.
+
+## Create React App
 
 This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
 
