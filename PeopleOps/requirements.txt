@@ -1,0 +1,7 @@
+Flask>=3.1,<4
+waitress>=3,<4
+openpyxl>=3.1,<4
+xlrd>=2,<3
+pypdf>=6,<7
+defusedxml>=0.7,<1
+psycopg2-binary>=2.9.11,<3
